@@ -132,3 +132,143 @@ podman stats --no-stream
 - Improved performance monitoring and troubleshooting.
 
 Status: PASS
+
+Day 9 Practical Implementation – Chaitrali Supali
+
+1. Project Setup and Container Image Creation
+
+Worked on the FreshLoaf Order Board project using Podman.
+
+The application consists of two services:
+
+- API: Python Flask application that returns today's orders in JSON format on port 5000.
+- Web: Nginx-based frontend that displays the orders and forwards API requests to the backend.
+
+Built the API and Web container images from their respective Dockerfiles.
+
+2. Podman Network Configuration
+
+Created a custom Podman network named "freshloaf-test" to enable communication between the Web and API containers.
+
+- Connected the API and Web containers to the custom network.
+- Used the API service name as the network alias.
+- Verified communication between the containers.
+- Confirmed that the Web application could retrieve orders from the API.
+
+3. Container Creation and Execution
+
+Created and executed the API and Web containers.
+
+Component| Container Name| Purpose
+API| api-test| Serves order data
+Web| web-test| Displays orders through Nginx
+
+Verified container status and configuration using Podman commands.
+
+podman ps
+podman inspect api-test
+podman inspect web-test
+
+4. Application Connectivity and Port Configuration
+
+Verified that the Web application could communicate with the API over the custom Podman network.
+
+Security configuration:
+
+- Web application exposed through host port 8080.
+- API listens internally on port 5000.
+- API port 5000 was not published directly to the host.
+- Web-to-API communication was maintained through the internal container network.
+
+Verified port configuration using:
+
+podman port api-test
+podman inspect api-test
+
+5. Container User Security
+
+Verified that both containers run without root privileges.
+
+Container| User| UID
+API| appuser| 1000
+Web| nginx| 101
+
+This reduces the security risk associated with running application processes as root.
+
+6. Network Isolation Testing
+
+Performed a negative network connectivity test using an external test container.
+
+- Used a test client that was not connected to the FreshLoaf custom network.
+- Attempted to resolve the API service name from the external container.
+- DNS resolution failed with "bad address 'api'".
+
+Result: PASS – The external container could not resolve the API service name, demonstrating network isolation.
+
+7. Runtime Security Hardening
+
+Tested the API container with additional runtime security restrictions.
+
+Test 1: Drop all Linux capabilities
+
+--cap-drop=ALL
+
+Verified that the API continued serving all three orders successfully.
+
+Test 2: Read-only filesystem
+
+--read-only
+
+Verified that the API continued serving all three orders successfully.
+
+Test 3: Combined restrictions
+
+--cap-drop=ALL --read-only
+
+Verified that the API continued serving all three orders with both restrictions enabled.
+
+These tests were performed using temporary runtime configurations without changing the application Dockerfile.
+
+8. Security Testing Summary
+
+Test| Expected Outcome| Result
+API non-root execution| API runs as appuser| PASS
+Web non-root execution| Web runs as nginx| PASS
+API port isolation| Port 5000 not published on host| PASS
+Custom network connectivity| Web communicates with API| PASS
+Network isolation| External client cannot resolve API alias| PASS
+Drop all capabilities| API continues serving orders| PASS
+Read-only filesystem| API continues serving orders| PASS
+Combined runtime restrictions| API continues serving orders| PASS
+
+9. Verification Commands
+
+The following commands were used during practical verification:
+
+podman ps
+podman inspect api-test
+podman inspect web-test
+podman port api-test
+podman network ls
+podman network inspect freshloaf-test
+
+10. Demo Preparation
+
+The following practical activities can be demonstrated during the project review:
+
+1. Show the API and Web container images.
+2. Show the running containers using "podman ps".
+3. Demonstrate the FreshLoaf custom network.
+4. Open the Web application and display the three orders.
+5. Verify API and Web container users.
+6. Demonstrate that API port 5000 is not published on the host.
+7. Demonstrate Web-to-API connectivity.
+8. Show the external network isolation test.
+9. Demonstrate API functionality with dropped capabilities and a read-only filesystem.
+10. Show the recorded test results and relevant screenshots.
+
+Contribution
+
+Implemented and tested by: Chaitrali Supali
+
+Focused on Podman container creation and execution, custom networking, application connectivity, container user security, API port isolation, network isolation and runtime security hardening.
