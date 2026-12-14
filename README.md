@@ -240,42 +240,6 @@ Status: PASS
 
 ---
 
-## Container Resource Monitoring
-
-### Objective
-Monitor CPU utilization, memory usage and network activity of both Web and API containers.
-
-### Monitoring Commands
-
-```bash
-podman stats
-podman stats --no-stream
-```
-
-### Observed Results
-
-| Parameter | Web Container | API Container |
-|---|---|---|
-| CPU Usage | 0.03% | 0.29% |
-| Memory Usage | 11.76 MB | 29.63 MB |
-| Reported Memory Limit | 16.48 GB | 16.48 GB |
-| Memory Utilization | 0.07% | 0.18% |
-| Network I/O | 2.298 kB / 2.001 kB | 4.429 kB / 2.716 kB |
-| PIDs | 15 | 1 |
-
-### Observations
-
-- Both containers showed low CPU and memory utilization.
-- Total memory consumption was approximately 41.39 MB.
-- Resource monitoring was successfully performed.
-- Resource usage may vary depending on workload.
-- No explicit resource limits were configured.
-
-### Benefits
-
-- Automatic service availability monitoring.
-- Detection of unhealthy containers.
-- CPU and memory utilization monitoring.
 
 Day 9 Practical Implementation – Chaitrali Supali
 
