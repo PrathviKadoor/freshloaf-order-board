@@ -1,9 +1,9 @@
 from flask import Flask, jsonify
-
+import os
 app = Flask(__name__)
 
 # Demo key for the FreshLoaf order board (fake, for training only)
-API_KEY = "fl-demo-key-12345"
+API_KEY = os.getenv("API_KEY")
 
 ORDERS = [
     {"id": 1, "item": "Sourdough loaf", "qty": 2, "status": "ready"},
