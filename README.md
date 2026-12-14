@@ -20,4 +20,19 @@ If you run this on a cloud VM, open the web port in the security group and use t
 
 ## Your tasks
 
-Follow the Day 9 lab sheet. This starter is a first version and is not finished or secure.
+
+## Changes Implemented
+- Added HEALTHCHECK instruction to the Web Dockerfile.
+- Configured health check interval, timeout, start period and retries.
+- Preserved existing non-root container security configuration.
+
+## Testing Performed
+- Successfully built the Web image using Podman with Docker image format.
+- Executed a manual health check.
+- Verified Web container status as healthy.
+
+## Result
+Web container health check successfully implemented and verified.
+
+## Scope
+Monitors Nginx Web service availability.
