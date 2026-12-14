@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FreshLoaf order board</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: .4rem .8rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>FreshLoaf order board</h1>
+  <p id="msg">Loading orders...</p>
+  <table id="orders" hidden>
+    <thead><tr><th>ID</th><th>Item</th><th>Qty</th><th>Status</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <script>
+    fetch("/api/orders")
+      .then(r => r.json())
+      .then(rows => {
+        const body = document.querySelector("#orders tbody");
+        rows.forEach(o => {
+          const tr = document.createElement("tr");
+          [o.id, o.item, o.qty, o.status].forEach(v => {
+            const td = document.createElement("td");
+            td.textContent = v;
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        });
+        document.getElementById("orders").hidden = false;
+        document.getElementById("msg").textContent = "Today's orders";
+      })
+      .catch(() => {
+        document.getElementById("msg").textContent = "Could not reach the API.";
+      });
+  </script>
+</body>
+</html>
