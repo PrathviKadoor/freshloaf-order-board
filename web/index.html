@@ -4,10 +4,54 @@
   <meta charset="utf-8">
   <title>FreshLoaf order board</title>
   <style>
-    body { font-family: sans-serif; margin: 2rem; }
-    table { border-collapse: collapse; }
-    th, td { border: 1px solid #ccc; padding: .4rem .8rem; text-align: left; }
-  </style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #fff7ed;
+    margin: 2rem;
+  }
+
+  h1 {
+    color: #78350f;
+    text-align: center;
+  }
+
+  #msg {
+    text-align: center;
+    color: #555;
+    font-size: 18px;
+  }
+
+  table {
+    width: 80%;
+    margin: 25px auto;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 4px 12px #00000015;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  th {
+    background: #92400e;
+    color: white;
+  }
+
+  th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+
+  tr:hover td {
+    background: #ffedd5;
+  }
+
+  td:last-child {
+    font-weight: bold;
+    text-transform: capitalize;
+    color: #92400e;
+  }
+</style>
 </head>
 <body>
   <h1>FreshLoaf order board</h1>
