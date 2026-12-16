@@ -1,41 +1,288 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>FreshLoaf order board</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshLoaf Order Board</title>
+
   <style>
-    body { font-family: sans-serif; margin: 2rem; }
-    table { border-collapse: collapse; }
-    th, td { border: 1px solid #ccc; padding: .4rem .8rem; text-align: left; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff7ed;
+      margin: 2rem;
+    }
+
+    h1 {
+      color: #78350f;
+      text-align: center;
+    }
+
+    #msg {
+      text-align: center;
+      color: #555;
+      font-size: 16px;
+    }
+
+    .order-form {
+      width: 80%;
+      max-width: 600px;
+      margin: 25px auto;
+      padding: 22px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px #00000015;
+    }
+
+    .order-form h2 {
+      color: #78350f;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #78350f;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px;
+      border: 1px solid #d6b99b;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #92400e;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #78350f;
+    }
+
+    button:disabled {
+      background: #a8a29e;
+      cursor: not-allowed;
+    }
+
+    #formMsg {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    .success {
+      color: green;
+    }
+
+    .error {
+      color: #b91c1c;
+    }
+
+    table {
+      width: 80%;
+      margin: 25px auto;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 4px 12px #00000015;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th {
+      background: #92400e;
+      color: white;
+    }
+
+    th, td {
+      padding: 16px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover td {
+      background: #ffedd5;
+    }
+
+    td:last-child {
+      font-weight: bold;
+      text-transform: capitalize;
+      color: #92400e;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 1rem;
+      }
+
+      .order-form, table {
+        width: 100%;
+      }
+
+      th, td {
+        padding: 10px;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <h1>FreshLoaf order board</h1>
+
+  <h1>FreshLoaf Order Board</h1>
+
   <p id="msg">Loading orders...</p>
+
+  <section class="order-form">
+    <h2>Place a New Order</h2>
+
+    <form id="orderForm">
+      <div class="form-group">
+        <label for="item">Item Name</label>
+        <input
+          type="text"
+          id="item"
+          placeholder="Enter item name"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="qty">Quantity</label>
+        <input
+          type="number"
+          id="qty"
+          min="1"
+          step="1"
+          placeholder="Enter quantity"
+          required
+        >
+      </div>
+
+      <button type="submit" id="submitBtn">Place Order</button>
+
+      <p id="formMsg" aria-live="polite"></p>
+    </form>
+  </section>
+
   <table id="orders" hidden>
-    <thead><tr><th>ID</th><th>Item</th><th>Qty</th><th>Status</th></tr></thead>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Status</th>
+      </tr>
+    </thead>
     <tbody></tbody>
   </table>
+
   <script>
-    fetch("/api/orders")
-      .then(r => r.json())
-      .then(rows => {
-        const body = document.querySelector("#orders tbody");
-        rows.forEach(o => {
+    const ordersTable = document.getElementById("orders");
+    const ordersBody = document.querySelector("#orders tbody");
+    const message = document.getElementById("msg");
+    const orderForm = document.getElementById("orderForm");
+    const formMessage = document.getElementById("formMsg");
+    const submitButton = document.getElementById("submitBtn");
+
+    // Fetch and display orders from the Flask API
+    async function loadOrders() {
+      try {
+        const response = await fetch("/api/orders");
+
+        if (!response.ok) {
+          throw new Error("Failed to load orders");
+        }
+
+        const rows = await response.json();
+
+        ordersBody.innerHTML = "";
+
+        rows.forEach(order => {
           const tr = document.createElement("tr");
-          [o.id, o.item, o.qty, o.status].forEach(v => {
+
+          [order.id, order.item, order.qty, order.status].forEach(value => {
             const td = document.createElement("td");
-            td.textContent = v;
+            td.textContent = value;
             tr.appendChild(td);
           });
-          body.appendChild(tr);
+
+          ordersBody.appendChild(tr);
         });
-        document.getElementById("orders").hidden = false;
-        document.getElementById("msg").textContent = "Today's orders";
-      })
-      .catch(() => {
-        document.getElementById("msg").textContent = "Could not reach the API.";
-      });
+
+        ordersTable.hidden = false;
+        message.textContent = "Today's orders";
+
+      } catch (error) {
+        message.textContent = "Could not reach the API. Please try again.";
+      }
+    }
+
+    // Submit a new order to the Flask API
+    orderForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const item = document.getElementById("item").value.trim();
+      const qty = Number(document.getElementById("qty").value);
+
+      if (!item || !Number.isInteger(qty) || qty < 1) {
+        formMessage.textContent = "Enter a valid item and quantity.";
+        formMessage.className = "error";
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Placing Order...";
+      formMessage.textContent = "";
+
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ item, qty })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not place order");
+        }
+
+        formMessage.textContent =
+          "Order placed successfully! Order ID: " + result.id;
+        formMessage.className = "success";
+
+        orderForm.reset();
+
+        // Refresh the order list after successful submission
+        await loadOrders();
+
+      } catch (error) {
+        formMessage.textContent = error.message;
+        formMessage.className = "error";
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Place Order";
+      }
+    });
+
+    // Load orders when the page opens
+    loadOrders();
   </script>
+
 </body>
 </html>
