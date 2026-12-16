@@ -2,8 +2,8 @@
 
 upstream api_backend {
     zone api_backend 64k;
-    resolver 10.89.2.1 valid=5s ipv6=off;
-    server api-readonly:5000 resolve;
+    resolver ${DNS_RESOLVER} valid=5s ipv6=off;
+    server api:5000 resolve;
 }
 
 server {

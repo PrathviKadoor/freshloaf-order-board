@@ -1,0 +1,11 @@
+#!/bin/sh
+
+DNS_RESOLVER=$(awk '/^nameserver[[:space:]]/ {print $2; exit}' /etc/resolv.conf)
+
+if [ -z "$DNS_RESOLVER" ]; then
+    echo "DNS resolver not found"
+    exit 1
+fi
+
+export DNS_RESOLVER
+echo "Detected DNS resolver: $DNS_RESOLVER"
